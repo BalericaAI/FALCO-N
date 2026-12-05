@@ -1,0 +1,105 @@
+{
+  "terraform": {
+    "required_providers": {
+      "aws": {
+        "source": "hashicorp/aws",
+        "version": "~> 5.0"
+      }
+    }
+  },
+  "variable": {
+    "region": {
+      "type": "string",
+      "default": "us-east-1"
+    },
+    "expected_account_id": {
+      "type": "string",
+      "validation": {
+        "condition": "${can(regex(\"^[0-9]{12}$\",var.expected_account_id))}",
+        "error_message": "Provide the expected AWS account ID."
+      }
+    },
+    "availability_zones": {
+      "type": "list(string)",
+      "default": [
+        "us-east-1a",
+        "us-east-1b",
+        "us-east-1c"
+      ]
+    },
+    "interface_endpoints": {
+      "type": "set(string)",
+      "default": []
+    }
+  },
+  "provider": {
+    "aws": {
+      "region": "${var.region}",
+      "allowed_account_ids": [
+        "${var.expected_account_id}"
+      ],
+      "default_tags": {
+        "tags": {
+          "Project": "FALCO-N",
+          "Environment": "prod",
+          "ManagedBy": "Terraform"
+        }
+      }
+    }
+  },
+  "module": {
+    "network": {
+      "source": "../../modules/network",
+      "region": "${var.region}",
+      "environment": "prod",
+      "cidr": "10.62.0.0/16",
+      "availability_zones": "${var.availability_zones}",
+      "nat_per_az": true,
+      "interface_endpoints": "${var.interface_endpoints}"
+    }
+  },
+  "output": {
+    "environment": {
+      "value": "prod"
+    },
+    "vpc_id": {
+      "value": "${module.network.vpc_id}"
+    },
+    "private_subnet_ids": {
+      "value": "${module.network.private_subnet_ids}"
+    },
+    "public_subnet_ids": {
+      "value": "${module.network.public_subnet_ids}"
+    },
+    "workload_security_group_id": {
+      "value": "${module.network.workload_security_group_id}"
+    },
+    "endpoint_security_group_id": {
+      "value": "${module.network.endpoint_security_group_id}"
+    },
+    "evidence_bucket": {
+      "value": "${module.network.evidence_bucket}"
+    },
+    "kms_key_arn": {
+      "value": "${module.network.kms_key_arn}"
+    },
+    "secret_arn": {
+      "value": "${module.network.secret_arn}"
+    },
+    "flow_log_id": {
+      "value": "${module.network.flow_log_id}"
+    },
+    "flow_log_group": {
+      "value": "${module.network.flow_log_group}"
+    },
+    "nat_gateway_ids": {
+      "value": "${module.network.nat_gateway_ids}"
+    },
+    "s3_endpoint_id": {
+      "value": "${module.network.s3_endpoint_id}"
+    },
+    "interface_endpoint_ids": {
+      "value": "${module.network.interface_endpoint_ids}"
+    }
+  }
+}
