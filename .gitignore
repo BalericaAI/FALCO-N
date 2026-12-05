@@ -1,1 +1,16 @@
-*.zip
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+crash.log
+kubeconfig*
+
+.DS_Store
