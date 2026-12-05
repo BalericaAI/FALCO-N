@@ -1,0 +1,1 @@
+Gate 01 is validation only. No resources are rendered.
